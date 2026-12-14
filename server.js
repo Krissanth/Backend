@@ -7,7 +7,25 @@ var cors = require("cors");
 // Import the path module to locate static files
 var path = require("path");
 
-// Create the Express application
+// Load the MongoDB connection details
+require("dotenv").config({ path: "./config.env" });
+
+// Import the MongoDB client
+const { MongoClient } = require("mongodb");
+
+// Create MongoDB connection string
+const uri = process.env.MONGODB_PREFIX +
+    encodeURIComponent(process.env.MONGODB_USERNAME) + ":" +
+    encodeURIComponent(process.env.MONGODB_PASSWORD) +
+    process.env.MONGODB_URL;
+
+// Create MongoDB client
+const client = new MongoClient(uri);
+
+// Select Database
+const db = client.db("AfterSchoolActivities");
+
+// Create Express application
 var app = express();
 
 // Logger middleware to record all incoming requests
@@ -30,6 +48,29 @@ app.use("/images", express.static(publicPath));
 // Respond to requests to the home page
 app.get("/", function (request, response) {
     response.end("Hello, world!");
+});
+
+// GET route to retrieve all lessons from MongoDB
+app.get("/lessons", async function(request, response) {
+
+    try {
+
+        // Select the Lessons collection
+        let collection = db.collection("Lessons");
+
+        // Retrieve all lessons from the collection
+        let results = await collection.find({}).toArray();
+
+        // Return the lessons in JSON format
+        response.send(results);
+
+    } catch (err) {
+
+        // Display an error if the lessons cannot be retrieved
+        console.log("Error retrieving lessons: " + err.message);
+        response.status(500).send("Unable to retrieve lessons!");
+
+    }
 });
 
 // Return an error message if the requested resource does not exist
