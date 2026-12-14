@@ -187,7 +187,10 @@ app.use(function (request, response) {
     response.status(404).send("Page Not Found!");
 });
 
-// Start the server on port 3000
-app.listen(3000, function () {
-    console.log("App started on port 3000");
+// Use the hosting service port or port 3000 for local testing
+const port = process.env.PORT || 3000;
+
+// Start the server on the selected port
+app.listen(port, function () {
+    console.log("App started on port " + port);
 });
