@@ -7,6 +7,11 @@ var cors = require("cors");
 // Create the Express application
 var app = express();
 
+// Logger middleware to record all incoming requests
+app.use(function (request, response, next) {
+    console.log("Incoming " + request.method + " request to: " + request.url);
+    next();
+});
 // Allow requests from the frontend
 app.use(cors());
 
@@ -15,7 +20,6 @@ app.use(express.json());
 
 // Respond to incoming requests
 app.use(function (request, response) {
-    console.log("Incoming request to: " + request.url);
     response.end("Hello, world!");
 });
 
