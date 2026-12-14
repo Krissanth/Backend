@@ -72,7 +72,31 @@ app.get("/lessons", async function(request, response) {
 
     }
 });
+// POST route to save a new order to MongoDB
+app.post("/orders", async function(request, response) {
 
+    try {
+
+        // Get the order information sent from the frontend
+        var body = request.body;
+
+        // Select the Orders collection
+        let collection = db.collection("Orders");
+
+        // Insert the new order into the collection
+        let result = await collection.insertOne(body);
+
+        // Return the result of the order insertion
+        response.status(201).send(result);
+
+    } catch (err) {
+
+        // Display an error if the order cannot be saved
+        console.log("Error saving order: " + err.message);
+        response.status(500).send("Unable to save order!");
+
+    }
+});
 // Return an error message if the requested resource does not exist
 app.use(function (request, response) {
     response.status(404).send("Page Not Found!");
