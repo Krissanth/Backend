@@ -10,8 +10,8 @@ var path = require("path");
 // Load the MongoDB connection details
 require("dotenv").config({ path: "./config.env" });
 
-// Import the MongoDB client
-const { MongoClient } = require("mongodb");
+// Import the MongoDB client and ObjectId
+const { MongoClient, ObjectId } = require("mongodb");
 
 // Create MongoDB connection string
 const uri = process.env.MONGODB_PREFIX +
@@ -97,6 +97,54 @@ app.post("/orders", async function(request, response) {
 
     }
 });
+
+// PUT route to update an existing lesson in MongoDB
+app.put("/lessons/:_id", async function(request, response) {
+
+    try {
+
+        // Get the updated lesson information
+        var body = request.body;
+
+        // Select the Lessons collection
+        let collection = db.collection("Lessons");
+
+        // Get the MongoDB ID of the lesson
+        let tempid = request.params._id;
+
+        // Check that the MongoDB ID is valid
+        if (!ObjectId.isValid(tempid)) {
+            return response.status(400).send("Invalid lesson ID!");
+        }
+
+        // Find the lesson using its MongoDB ID
+        const query = { _id: new ObjectId(tempid) };
+
+        // Specify the lesson attributes to update
+        const updates = {
+            $set: body
+        };
+
+        // Update the selected lesson
+        let result = await collection.updateOne(query, updates);
+
+        // Check whether the lesson exists
+        if (result.matchedCount === 0) {
+            return response.status(404).send("Lesson not found!");
+        }
+
+        // Return the result of the update
+        response.send(result);
+
+    } catch (err) {
+
+        // Display an error if the lesson cannot be updated
+        console.log("Error updating lesson: " + err.message);
+        response.status(500).send("Unable to update lesson!");
+
+    }
+});
+
 // Return an error message if the requested resource does not exist
 app.use(function (request, response) {
     response.status(404).send("Page Not Found!");
