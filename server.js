@@ -51,7 +51,7 @@ app.get("/", function (request, response) {
 });
 
 // GET route to retrieve all lessons from MongoDB
-app.get("/lessons", async function(request, response) {
+app.get("/lessons", async function (request, response) {
 
     try {
 
@@ -73,13 +73,25 @@ app.get("/lessons", async function(request, response) {
     }
 });
 // POST route to save a new order to MongoDB
-app.post("/orders", async function(request, response) {
+app.post("/orders", async function (request, response) {
 
     try {
 
         // Get the order information sent from the frontend
         var body = request.body;
 
+        // Check that the order contains valid information
+        if (!body ||
+            typeof body.name !== "string" ||
+            !/^[A-Za-z]+$/.test(body.name) ||
+            typeof body.phone !== "string" ||
+            !/^[0-9]+$/.test(body.phone) ||
+            !Array.isArray(body.lessonIDs) ||
+            body.lessonIDs.length === 0 ||
+            body.numberOfSpaces !== body.lessonIDs.length) {
+
+            return response.status(400).send("Invalid order information!");
+        }
         // Select the Orders collection
         let collection = db.collection("Orders");
 
@@ -99,13 +111,38 @@ app.post("/orders", async function(request, response) {
 });
 
 // PUT route to update an existing lesson in MongoDB
-app.put("/lessons/:_id", async function(request, response) {
+app.put("/lessons/:_id", async function (request, response) {
 
     try {
 
         // Get the updated lesson information
         var body = request.body;
 
+        // Check that lesson update information has been provided
+        if (!body || typeof body !== "object" ||
+            Array.isArray(body) || Object.keys(body).length === 0) {
+
+            return response.status(400).send("Invalid lesson information!");
+        }
+
+        // Prevent changes to the MongoDB document ID
+        if (body._id !== undefined) {
+            return response.status(400).send("Cannot change MongoDB ID!");
+        }
+
+        // Check that available spaces are a valid number
+        if (body.space !== undefined) {
+            if (!Number.isInteger(body.space) || body.space < 0) {
+                return response.status(400).send("Invalid number of spaces!");
+            }
+        }
+
+        // Check that the lesson price is valid
+        if (body.price !== undefined) {
+            if (typeof body.price !== "number" || body.price < 0) {
+                return response.status(400).send("Invalid lesson price!");
+            }
+        }
         // Select the Lessons collection
         let collection = db.collection("Lessons");
 
